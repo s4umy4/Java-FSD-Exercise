@@ -1,3 +1,4 @@
+
 package com.training.userregistration.controller;
 
 import com.training.userregistration.dto.RegisterRequest;
@@ -22,9 +23,15 @@ public class UserController {
         this.userService = userService;
     }
 
+    @GetMapping("/health")
+    public ResponseEntity<String> healthCheck() {
+        return ResponseEntity.ok("User Registration API is running");
+    }
+
     @Operation(summary = "Register a new user")
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
+    public ResponseEntity<UserResponse> register(
+            @Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(userService.register(request));
     }
@@ -37,7 +44,8 @@ public class UserController {
 
     @Operation(summary = "Get a user by ID")
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponse> getUserById(@PathVariable Integer id) {
+    public ResponseEntity<UserResponse> getUserById(
+            @PathVariable Integer id) {
         return ResponseEntity.ok(userService.getUserById(id));
     }
 

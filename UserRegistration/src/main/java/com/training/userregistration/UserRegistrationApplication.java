@@ -1,4 +1,4 @@
-package com.example.UserRegistration;
+package com.training.userregistration;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
