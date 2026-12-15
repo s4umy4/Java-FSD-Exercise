@@ -1,0 +1,118 @@
+=== CHENNAI RIDE APP ===
+========== CHENNAI RIDE APP — SIMULATED DAY ==========
+
+SCENARIO 1 — FARE ESTIMATES: Egmore -> Tambaram at 09:10
+BIKE | ₹253.54
+AUTO | ₹559.06
+CAB_ECONOMY | ₹714.19
+CAB_PREMIUM | ₹1023.65
+
+SCENARIO 2 — CAB ECONOMY HAPPY PATH (WALLET)
+Ride RIDE-1 | PAID | Wallet payment successful
+
+SCENARIO 3 — LONG TRIP / NEXT ELIGIBLE OFFER
+Short-trip captain skipped: TRIP_TOO_LONG
+Assigned next eligible captain: Next captain
+
+SCENARIO 4 — LATE CANCELLATION FEE CARRIED FORWARD
+Status: CANCELLED | fee due next ride: ₹50.00
+
+SCENARIO 5 — NO-SHOW AFTER FIVE-MINUTE WAIT
+Status: CANCELLED | fee due next ride: ₹50.00
+
+SCENARIO 6 — OTP RETRIES AND THIRD-FAILURE CANCELLATION
+Two wrong attempts then correct OTP: true
+Three wrong attempts: CANCELLED | captain released: true
+
+SCENARIO 7 — CHANGE DESTINATION AND END EARLY
+Updated destination: Chromepet
+Early drop: T. Nagar | PAID
+
+SCENARIO 8 — UPI OUTAGE, PAYMENT PENDING, CASH RETRY
+UPI result: PAYMENT_PENDING | new booking blocked: true
+Cash retry: PAID
+
+SCENARIO 9 — CASH DUES CAP AND MATCHING FILTER
+High-dues captain owed ₹717.70 after 4 rides; selected: Alternative captain
+
+SCENARIO 10 — NIGHT RIDE WITH FIRSTRIDE
+Night fee: ₹126.39 | coupon: ₹50.00 | PAID
+
+SCENARIO 11 — RATINGS, LEADERBOARD AND FLAGGED CAPTAINS
+Leaderboard: [CAP-25 Top-rated captain (Captain), CAP-24 Flagged captain (Captain)]
+Flagged captains: [CAP-24 Flagged captain (Captain)]
+
+SCENARIO 12 — END-OF-DAY EARNINGS
+CAP-2 captain earnings: ₹544.14
+CAP-4 captain earnings: ₹544.14
+CAP-11 captain earnings: ₹351.96
+CAP-13 captain earnings: ₹378.54
+CAP-15 captain earnings: ₹544.14
+CAP-16 captain earnings: ₹2296.54
+CAP-23 captain earnings: ₹566.66
+CAP-26 captain earnings: ₹351.96
+CAP-27 captain earnings: ₹351.96
+Platform commission: ₹1482.53
+GST collected: ₹375.66
+Total customer collections: ₹7888.23
+Books balanced: YES
+
+Notifications recorded: 107
+
+=== SELF CHECK ===
+PASS Money HALF_UP rounding
+PASS Negative money rejected
+PASS Null decimal rejected
+PASS Negative percentage rejected
+PASS Money addition
+PASS Money comparison
+PASS Egmore to Tambaram distance is positive
+PASS NaN coordinates rejected
+PASS Service area contains Egmore
+PASS Null location is outside service area
+PASS Out-of-area trip rejected
+PASS Bike minimum fare
+PASS Cab Economy fare calculation
+PASS Negative distance rejected
+PASS Travel time is positive
+PASS Non-TN registration rejected
+PASS Peak congestion affects travel time
+PASS Captain starts with pending KYC
+PASS Captain cannot go online before KYC
+PASS KYC captain can go online
+PASS Non-positive preferred range rejected
+PASS Wallet debit updates balance
+PASS Wallet payment fails without charging insufficient funds
+PASS Invalid rating rejected
+PASS Leaderboard sorts and limits by rating
+PASS Leaderboard rejects non-positive limit
+PASS Low-rated captain is flagged
+PASS Flagged-captain report contains flagged captain
+PASS Long-trip captain is rejected
+PASS Nearest eligible matching selects a compatible captain
+PASS Vehicle-type mismatch is rejected
+PASS Cash captain with dues over threshold is skipped
+PASS Cash captain exactly at threshold remains eligible
+PASS Dispatch stops after three rejections
+PASS Ride cannot start before OTP verification
+PASS Correct OTP succeeds
+PASS Destination can change during active trip
+PASS Waiting is free for three minutes
+PASS First-ride coupon is capped at ₹50
+PASS Receipt total includes tax and previous fees
+PASS Wallet payment settles ride
+PASS Successful ride is recorded in customer history
+PASS First-ride coupon cannot be reused
+PASS No-show cannot be recorded before five minutes
+PASS Five-minute no-show cancels and adds fee
+PASS Third wrong OTP cancels ride and releases captain
+PASS UPI outage moves completed ride to payment pending
+PASS Pending payment blocks new bookings
+PASS Cash retry clears pending payment
+PASS Captain receives earnings after commission
+PASS Ledger records commission
+PASS Books balance after a completed payment
+PASS Books status is human-readable
+PASS Notification is logged
+PASS Empty notification is rejected
+RESULT: 55 PASS, 0 FAIL
