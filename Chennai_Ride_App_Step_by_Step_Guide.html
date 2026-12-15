@@ -1,0 +1,579 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chennai Ride App — Core Java 17 Project Guide</title>
+<style>
+:root{--brand:#2B4C8C;--brand2:#1E3A70;--ink:#0F172A;--body:#334155;--muted:#64748B;--line:#E2E8F0;--bg:#F7F9FC;--surface:#fff;--code:#0B1220}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--body);font:15px/1.65 Inter,system-ui,Arial,sans-serif}
+.top{height:60px;position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:14px}
+.brand{font-weight:800;color:var(--brand);letter-spacing:.06em}.top small{color:var(--muted)}.top button{margin-left:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+.drawer{position:fixed;top:60px;bottom:0;width:280px;background:#fff;border-right:1px solid var(--line);overflow:auto;padding:20px 14px;transition:.2s;z-index:8}
+.drawer a{display:block;padding:7px 10px;color:var(--body);text-decoration:none;font-size:13px;border-radius:6px}.drawer a:hover{background:#EEF2FA;color:var(--brand)}
+main{margin-left:280px;padding:30px clamp(16px,3vw,40px);max-width:1500px}
+.hero{background:linear-gradient(135deg,#0F2147,#1E3A70 60%,#2B4C8C);color:#fff;padding:42px;border-radius:14px;margin-bottom:28px}
+.hero .eyebrow{color:#E3B341;font-size:12px;letter-spacing:.15em;font-weight:700}.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.15;margin:10px 0}.hero p{color:#CBD5E1;max-width:760px}
+.chip{display:inline-block;border:1px solid #ffffff44;border-radius:6px;padding:4px 9px;margin:5px 5px 0 0;font-size:12px}
+section{scroll-margin-top:76px;margin:28px 0 40px}.heading{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}.num{background:var(--brand);color:#fff;border-radius:8px;width:38px;height:38px;display:grid;place-items:center;font-weight:800;flex:none}h2{margin:2px 0;font-size:23px;color:var(--ink)}h3{color:var(--ink);font-size:17px;margin:18px 0 8px}.desc{color:var(--muted);font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px 26px;margin:12px 0;box-shadow:0 1px 2px #0f172a08}table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0}th,td{padding:10px;text-align:left;border-bottom:1px solid var(--line)}th{background:#F1F4FA;color:#475569}
+.note{padding:12px 15px;background:#EEF2FA;border-left:3px solid var(--brand);border-radius:0 8px 8px 0;margin:14px 0}.warn{background:#FFF8EB;border-left-color:#D97706}
+.code{background:var(--code);border:1px solid #1C2840;border-radius:10px;margin:12px 0;overflow:hidden}.codehead{background:#131D31;color:#CBD5E1;padding:8px 13px;font:12px monospace}pre{margin:0;padding:15px;overflow:auto;color:#E2E8F0;background:var(--code);font:12px/1.6 'JetBrains Mono',Consolas,monospace;tab-size:4}
+.source{background:#fff;border:1px solid var(--line);border-radius:9px;margin:8px 0;overflow:hidden}.source summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;font:13px monospace;color:var(--brand);gap:12px}.source pre{max-height:560px}
+.copy{background:#27364c;color:#fff;border:1px solid #64748b;border-radius:6px;padding:5px 9px;cursor:pointer;font-size:11px;flex:none}
+.checklist label{display:block;margin:9px 0}input[type=checkbox]{accent-color:var(--brand);margin-right:9px}
+footer{padding:24px 0;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+@media(max-width:900px){.drawer{transform:translateX(-100%)}.drawer.open{transform:none;box-shadow:0 12px 35px #0002}main{margin-left:0;padding:18px 14px}.hero{padding:26px}}
+@media print{.top,.drawer,.copy{display:none!important}main{margin:0}.hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body>
+<div class="top"><button id="menu" style="margin:0">☰</button><div class="brand">CHENNAI RIDE APP</div><small>Core Java 17 • OOPs Assignment Guide</small><button onclick="window.print()">Print / Save PDF</button></div>
+<aside class="drawer" id="drawer"><b>CONTENTS</b>
+<a href="#s1">01. Project overview</a><a href="#s2">02. Install the required tools</a><a href="#s3">03. Create the project folders</a><a href="#s4">04. Build the value objects</a><a href="#s5">05. Create the vehicle hierarchy</a><a href="#s6">06. Create users and ride lifecycle</a><a href="#s7">07. Add payments and services</a><a href="#s8">08. Run the application</a><a href="#s9">09. Expected sample output</a><a href="#s10">10. Complete the remaining assignment milestones</a><a href="#s11">11. Submission checklist</a>
+<a href="#source">12. Complete source files</a>
+<div class="card" style="padding:12px;margin-top:20px;font-size:12px"><b>Build status</b><p>Starter source compiled with Java 17.</p><div style="height:6px;background:#E2E8F0;border-radius:8px"><div style="height:6px;width:100%;background:#2B4C8C;border-radius:8px"></div></div></div>
+</aside>
+<main>
+<div class="hero"><div class="eyebrow">OBJECT-ORIENTED PROGRAMMING ASSIGNMENT</div><h1>Chennai Ride App</h1><p>Step-by-step Core Java 17 build guide, project structure, runnable source files, compile instructions, sample output and completion checklist.</p><div><span class="chip">Java 17</span><span class="chip">No frameworks</span><span class="chip">Console application</span><span class="chip">OOP design</span></div></div>
+<section id="s1"><div class="heading"><div class="num">01</div><div><h2>Project overview</h2><div class="desc">What the application does, constraints and expected workflow</div></div></div>
+<div class="card"><p>This project is a <b>Core Java 17 console application</b> that models a Chennai ride-hailing service for Bike, Auto, Cab Economy and Cab Premium. It runs entirely in memory from <code>main()</code>.</p>
+<div class="note warn"><b>Scope note:</b> The supplied source folder is a compiling, runnable starter implementation. It demonstrates the core OOP model, fare estimates, one deterministic sample ride, payment polymorphism and starter checks. It does <b>not yet implement every one of the handout's 12 scenarios</b> or the full checked-exception/earnings/notification requirements. The extension checklist later in this guide identifies those remaining tasks. Do not submit it as fully complete until those are implemented and tested.</div>
+<h3>Required rules from the assignment</h3><ul><li>JDK 17 only; no Spring Boot, database, web server or external JARs.</li><li>Use <code>BigDecimal</code> through the <code>Money</code> value object for rupee amounts.</li><li>Use <code>LocalDateTime</code> and seeded <code>Random</code> so the demo is repeatable.</li><li>Use the prescribed <code>com.ridehailing</code> package structure.</li></ul></div>
+</section><section id="s2"><div class="heading"><div class="num">02</div><div><h2>Install the required tools</h2><div class="desc">Install JDK 17 and choose an editor</div></div></div>
+<div class="card"><h3>Materials / software</h3><table><tr><th>Item</th><th>Purpose</th><th>Required?</th></tr><tr><td>JDK 17 (or later)</td><td>Provides javac and java</td><td>Yes</td></tr><tr><td>VS Code / IntelliJ IDEA Community / Eclipse</td><td>Edit Java source files</td><td>One editor</td></tr><tr><td>Terminal / Command Prompt</td><td>Compile and run</td><td>Yes</td></tr><tr><td>File Explorer</td><td>Organise and zip submission</td><td>Yes</td></tr></table>
+<h3>Verify Java</h3><div class="code"><div class="codehead">Terminal</div><pre><code>java -version
+javac -version</code></pre></div>
+<p>Both commands should report version 17 or newer. If <code>javac</code> is not found, install a JDK (not only a JRE) and configure PATH.</p></div>
+</section><section id="s3"><div class="heading"><div class="num">03</div><div><h2>Create the project folders</h2><div class="desc">Create the package structure exactly</div></div></div>
+<div class="card"><p>Create a folder named <code>ChennaiRideApp</code>. Inside it, create the following structure. The downloadable ZIP already contains it.</p><div class="code"><div class="codehead">Project tree</div><pre><code>ChennaiRideApp/
+├── README.md
+├── build.sh
+├── build.bat
+└── src/
+    └── com/ridehailing/
+        ├── app/ChennaiRideApp.java
+        ├── check/SelfCheck.java
+        ├── model/common/
+        │   ├── Money.java
+        │   ├── Location.java
+        │   ├── ChennaiPlaces.java
+        │   └── ServiceArea.java
+        ├── model/user/
+        │   ├── User.java
+        │   ├── Customer.java
+        │   └── Captain.java
+        ├── model/vehicle/
+        │   ├── Vehicle.java
+        │   ├── VehicleType.java
+        │   ├── Bike.java
+        │   ├── Auto.java
+        │   ├── Cab.java
+        │   ├── CabEconomy.java
+        │   └── CabPremium.java
+        ├── model/ride/
+        │   ├── Ride.java
+        │   ├── RideStatus.java
+        │   └── FareReceipt.java
+        ├── model/payment/
+        │   ├── Payable.java
+        │   ├── CashPayment.java
+        │   ├── UpiPayment.java
+        │   └── WalletPayment.java
+        └── service/
+            ├── FareService.java
+            ├── MatchingService.java
+            └── PaymentService.java</code></pre></div>
+<div class="note">In Java, the folder path must match the package declaration at the top of each file. For example, <code>package com.ridehailing.model.common;</code> belongs under <code>src/com/ridehailing/model/common/</code>.</div></div>
+</section><section id="s4"><div class="heading"><div class="num">04</div><div><h2>Build the value objects</h2><div class="desc">Money, Location, ChennaiPlaces and ServiceArea</div></div></div>
+<div class="card"><p>Start with the common package because other classes depend on it.</p><ol><li>Create <code>Money.java</code>. It is immutable, rounds to two decimals using HALF_UP and rejects negative values.</li><li>Create <code>Location.java</code>. It stores a named latitude/longitude and calculates distance using the haversine formula.</li><li>Create <code>ChennaiPlaces.java</code> with the named Chennai constants.</li><li>Create <code>ServiceArea.java</code> with Chennai Metro boundaries and peak/night time helpers.</li></ol><p>Open the <b>Source code</b> section below to copy each complete file. The project ZIP already includes the files in the correct folders.</p></div>
+</section><section id="s5"><div class="heading"><div class="num">05</div><div><h2>Create the vehicle hierarchy</h2><div class="desc">Abstract Vehicle and concrete vehicle classes</div></div></div>
+<div class="card"><p>Implement <code>Vehicle</code> as an abstract base class. The final method <code>calculateBaseFare()</code> calls the subclass rate methods, demonstrating runtime polymorphism.</p><table><tr><th>Vehicle</th><th>Base</th><th>Per km</th><th>Per min</th><th>Minimum</th><th>Seats</th></tr><tr><td>Bike</td><td>₹15</td><td>₹5</td><td>₹0.50</td><td>₹25</td><td>1</td></tr><tr><td>Auto</td><td>₹25</td><td>₹11</td><td>₹1</td><td>₹35</td><td>3</td></tr><tr><td>Cab Economy</td><td>₹50</td><td>₹14</td><td>₹1.50</td><td>₹80</td><td>4</td></tr><tr><td>Cab Premium</td><td>₹80</td><td>₹20</td><td>₹2</td><td>₹150</td><td>6</td></tr></table><p>Registration numbers must match the Tamil Nadu pattern <code>TN-09-AB-1234</code>.</p></div>
+</section><section id="s6"><div class="heading"><div class="num">06</div><div><h2>Create users and ride lifecycle</h2><div class="desc">User, Customer, Captain, Ride and status transitions</div></div></div>
+<div class="card"><p><code>User</code> is abstract. <code>Customer</code> adds a wallet and coupon history. <code>Captain</code> owns a final Vehicle (composition) and has a controlled KYC/online/ride status lifecycle.</p><p><code>Ride</code> aggregates a Customer and Captain, tracks its timeline and only changes state through methods such as <code>assign()</code>, <code>arrive()</code>, <code>start()</code>, <code>complete()</code> and <code>cancel()</code>. There is deliberately no public <code>setStatus()</code>.</p><div class="note warn">For the complete handout, extend this model with captain last-drop time, offer rejection history, OTP attempt handling, cancellation reasons/fees and all required checked business exceptions.</div></div>
+</section><section id="s7"><div class="heading"><div class="num">07</div><div><h2>Add payments and services</h2><div class="desc">Payable interface, matching, fare and payment dispatch</div></div></div>
+<div class="card"><p><code>Payable</code> is implemented by Cash, UPI and Wallet payments. <code>PaymentService</code> receives the interface rather than checking concrete payment types. This demonstrates dynamic dispatch.</p><p><code>MatchingService</code> chooses the nearest eligible captain by distance and ID tie-break. <code>FareService</code> estimates fares and creates an itemised receipt.</p><div class="note">The starter fare receipt is intentionally a first implementation. Before final submission, implement the assignment's full surge formula, 3-minute free waiting, ₹1/min waiting charge, 20% night fee, ₹50 FIRSTRIDE coupon conditions, previous outstanding fees and 5% GST exactly as specified in the PDF.</div></div>
+</section><section id="s8"><div class="heading"><div class="num">08</div><div><h2>Run the application</h2><div class="desc">Compile with javac --release 17</div></div></div>
+<div class="card"><h3>Windows</h3><div class="code"><div class="codehead">Command Prompt</div><pre><code>cd path\to\ChennaiRideApp
+build.bat</code></pre></div><h3>macOS / Linux</h3><div class="code"><div class="codehead">Terminal</div><pre><code>cd /path/to/ChennaiRideApp
+chmod +x build.sh
+./build.sh</code></pre></div><h3>Manual compile (all operating systems)</h3><div class="code"><div class="codehead">Terminal</div><pre><code>mkdir out
+# macOS/Linux:
+find src -name "*.java" > sources.txt
+# Windows:
+dir /s /b src\*.java > sources.txt
+javac --release 17 -d out @sources.txt
+java -cp out com.ridehailing.app.ChennaiRideApp
+java -cp out com.ridehailing.check.SelfCheck</code></pre></div><p>Expected: the program prints fare estimates for all four vehicle types, assigns a captain, simulates a ride, prints a receipt and timeline, and displays the remaining wallet balance.</p></div>
+</section><section id="s9"><div class="heading"><div class="num">09</div><div><h2>Expected sample output</h2><div class="desc">Compare your run with the deterministic demo</div></div></div>
+<div class="card"><p>The starter source was compiled successfully with <code>javac --release 17</code>. This is its captured console output (the values depend on the fixed Chennai coordinates and seeded demo data):</p><div class="code"><div class="codehead">ChennaiRideApp output</div><pre><code>========== CHENNAI RIDE APP ==========
+Simulated time: 2026-12-10T09:10
+
+FARE ESTIMATES: Egmore -&gt; Tambaram
+BIKE | ₹160.98
+AUTO | ₹354.96
+CAB_ECONOMY | ₹453.45
+CAB_PREMIUM | ₹649.93
+
+RIDE RIDE-1 assigned to Karthik
+
+ITEMISED RECEIPT
+Fare before surge: ₹426.45
+Waiting: ₹0.00
+Surge: ₹0.00
+Night: ₹0.00
+Coupon: -₹0.00
+Previous fees: ₹0.00
+GST (5%): ₹21.32
+TOTAL: ₹447.77
+Payment: SUCCESS
+
+RIDE TIMELINE
+2026-12-10T09:10 booked
+2026-12-10T09:11 captain assigned: Karthik
+2026-12-10T09:18 captain arrived
+2026-12-10T09:18 OTP verified
+2026-12-10T09:18 trip started
+2026-12-10T09:45 trip completed
+
+Remaining wallet: ₹552.23
+
+Demo complete. Extend the services for all 12 assignment scenarios.
+</code></pre></div><div class="code"><div class="codehead">SelfCheck output</div><pre><code>PASS Money HALF_UP rounding
+PASS Negative money rejected
+PASS Egmore to Tambaram distance is positive
+PASS Bike minimum fare
+PASS Non-TN registration rejected
+PASS Service area contains Egmore
+PASS Cab Economy fare calculation
+RESULT: 7 PASS, 0 FAIL
+</code></pre></div><div class="note warn">The current SelfCheck contains 7 starter checks, not the 25+ checks required by the handout. Expand it before submission.</div></div>
+</section><section id="s10"><div class="heading"><div class="num">10</div><div><h2>Complete the remaining assignment milestones</h2><div class="desc">Use this checklist to finish the full specification</div></div></div>
+<div class="card checklist">
+<h3>Milestones M1–M10</h3>
+<label><input type="checkbox"> M1 — Value objects: Money, Location, ServiceArea, ChennaiPlaces; rounding, negative amount and distance checks.</label>
+<label><input type="checkbox"> M2 — Vehicle hierarchy, exact rate card, calculateBaseFare() and travelMinutes().</label>
+<label><input type="checkbox"> M3 — Customer/Captain validation, wallet, KYC, online/offline, dues and overloaded constructors.</label>
+<label><input type="checkbox"> M4 — Ride state machine, timeline, OTP attempts and cancellation reasons.</label>
+<label><input type="checkbox"> M5 — Exact surge, fare estimates and receipt; reproduce Worked Examples 1 and 2 to the paisa.</label>
+<label><input type="checkbox"> M6 — MatchingService with all six eligibility rules, nearest-first dispatch and max three rejections.</label>
+<label><input type="checkbox"> M7 — UPI/Cash/Wallet, failed payment retry, PAYMENT_PENDING and payment status.</label>
+<label><input type="checkbox"> M8 — RideService orchestration, cancellations, no-shows, notifiers and notification log.</label>
+<label><input type="checkbox"> M9 — EarningsService balanced books, commission, GST, captain earnings, ratings and leaderboard.</label>
+<label><input type="checkbox"> M10 — Main method runs all 12 scenarios in the assignment handout.</label>
+<h3>12 simulated-day scenarios</h3>
+<ol><li>Fare estimates Egmore → Tambaram at 9:10 AM for all four types.</li><li>Cab Economy happy path paid by Wallet.</li><li>Long-trip rejection by short-trip captain, followed by next offer.</li><li>Late cancellation after assignment; fee carried to next ride.</li><li>No-show after five-minute wait; fee carried forward.</li><li>Two wrong OTPs then correct OTP; separate ride auto-cancels after third wrong OTP.</li><li>Change destination mid-trip and end early on another ride.</li><li>UPI outage → PAYMENT_PENDING → booking blocked → retry Cash.</li><li>Cash captain dues exceed ₹500 and captain is skipped for next cash ride.</li><li>Night ride at 11:30 PM using FIRSTRIDE.</li><li>Ratings, leaderboard and flagged captains.</li><li>End-of-day per-captain earnings and Books balanced: YES.</li></ol>
+</div>
+</section><section id="s11"><div class="heading"><div class="num">11</div><div><h2>Submission checklist</h2><div class="desc">Files to submit and evaluation focus</div></div></div>
+<div class="card checklist"><p>The handout asks for:</p><label><input type="checkbox"> Complete source folder zipped as <code>RollNo_ChennaiRideApp.zip</code> (exclude .class files).</label><label><input type="checkbox"> <code>README.md</code> with compile/run instructions, OOP concept map and checked-vs-unchecked exception decision.</label><label><input type="checkbox"> <code>output.txt</code> containing full main() and SelfCheck output.</label><label><input type="checkbox"> Compiles with <code>javac --release 17</code> and no external JARs.</label><label><input type="checkbox"> No double used for money; Ride has no setStatus(); PaymentService uses Payable polymorphism.</label><label><input type="checkbox"> 25+ SelfCheck tests pass; deterministic output on every run.</label><p><b>Evaluation:</b> Class design/OOP 25, encapsulation/state 15, fare/receipt 15, matching/cancellations 10, payments/earnings 10, exceptions 10, simulated day 10, code quality/README 5.</p></div>
+</section>
+<section id="source"><div class="heading"><div class="num">12</div><div><h2>Complete source files</h2><div class="desc">Every file in the supplied starter project, in its correct package path. Expand a file and use Copy code.</div></div></div><div class="note">The ZIP contains these same files. Copy individual files only if you are building the folders manually.</div><details class="source"><summary><span>src/com/ridehailing/model/common/Money.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.common;
+import java.math.*;
+import java.util.Objects;
+public final class Money implements Comparable&lt;Money&gt; {
+    public static final Money ZERO = new Money(BigDecimal.ZERO);
+    private final BigDecimal amount;
+    private Money(BigDecimal value) {
+        if (value.signum() &lt; 0) throw new IllegalArgumentException("Money cannot be negative");
+        amount = value.setScale(2, RoundingMode.HALF_UP);
+    }
+    public static Money of(long n) { return new Money(BigDecimal.valueOf(n)); }
+    public static Money of(String n) { return new Money(new BigDecimal(n)); }
+    public static Money of(BigDecimal n) { return new Money(n); }
+    public Money plus(Money m) { return of(amount.add(m.amount)); }
+    public Money minus(Money m) { return of(amount.subtract(m.amount)); }
+    public Money times(double n) { return of(amount.multiply(BigDecimal.valueOf(n))); }
+    public Money percent(int p) { return of(amount.multiply(BigDecimal.valueOf(p)).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP)); }
+    public boolean isZero(){ return amount.signum()==0; }
+    public boolean isGreaterThan(Money m){ return compareTo(m)&gt;0; }
+    public boolean isLessThan(Money m){ return compareTo(m)&lt;0; }
+    public static Money max(Money a, Money b){ return a.compareTo(b)&gt;=0?a:b; }
+    public static Money min(Money a, Money b){ return a.compareTo(b)&lt;=0?a:b; }
+    public BigDecimal decimal(){ return amount; }
+    public int compareTo(Money m){ return amount.compareTo(m.amount); }
+    public boolean equals(Object o){ return o instanceof Money m &amp;&amp; amount.compareTo(m.amount)==0; }
+    public int hashCode(){ return Objects.hash(amount.stripTrailingZeros()); }
+    public String toString(){ return "₹"+amount.toPlainString(); }
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/common/Location.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.common;
+import java.util.Objects;
+public final class Location {
+    private final String name; private final double latitude, longitude;
+    public Location(String name,double latitude,double longitude){
+        if(name==null||name.isBlank()||latitude &lt; -90||latitude&gt;90||longitude &lt; -180||longitude&gt;180) throw new IllegalArgumentException("Invalid location");
+        this.name=name; this.latitude=latitude; this.longitude=longitude;
+    }
+    public String getName(){return name;} public double getLatitude(){return latitude;} public double getLongitude(){return longitude;}
+    public double distanceTo(Location other){
+        double p1=Math.toRadians(latitude),p2=Math.toRadians(other.latitude),dp=Math.toRadians(other.latitude-latitude),dl=Math.toRadians(other.longitude-longitude);
+        double a=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);
+        return 6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+    }
+    public boolean isWithinKm(Location other,double km){return distanceTo(other)&lt;=km;}
+    public Location pointTowards(Location dest,double f,String label){return new Location(label,latitude+(dest.latitude-latitude)*f,longitude+(dest.longitude-longitude)*f);}
+    public boolean equals(Object o){return o instanceof Location l &amp;&amp; Double.compare(latitude,l.latitude)==0 &amp;&amp; Double.compare(longitude,l.longitude)==0;}
+    public int hashCode(){return Objects.hash(latitude,longitude);}
+    public String toString(){return name;}
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/common/ChennaiPlaces.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.common;
+public final class ChennaiPlaces {
+ private ChennaiPlaces(){}
+ public static final Location EGMORE=new Location("Egmore",13.0732,80.2609);
+ public static final Location T_NAGAR=new Location("T. Nagar",13.0418,80.2341);
+ public static final Location CHENNAI_CENTRAL=new Location("Chennai Central",13.0827,80.2757);
+ public static final Location KOYAMBEDU=new Location("Koyambedu",13.0694,80.1948);
+ public static final Location CHENNAI_AIRPORT=new Location("Chennai Airport",12.9941,80.1709);
+ public static final Location TAMBARAM=new Location("Tambaram",12.9249,80.1000);
+ public static final Location CHROMEPET=new Location("Chromepet",12.9516,80.1462);
+ public static final Location PERUNGUDI=new Location("Perungudi",12.9600,80.2450);
+ public static final Location SHOLINGANALLUR=new Location("Sholinganallur",12.9010,80.2279);
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/common/ServiceArea.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.common;
+public final class ServiceArea {
+ private ServiceArea(){}
+ public static boolean contains(Location l){return l.getLatitude()&gt;=12.80&amp;&amp;l.getLatitude()&lt;=13.20&amp;&amp;l.getLongitude()&gt;=80.00&amp;&amp;l.getLongitude()&lt;=80.32;}
+ public static void validate(Location a,Location b){if(!contains(a)||!contains(b))throw new IllegalArgumentException("Pickup and drop must be inside Chennai Metro service area");}
+ public static boolean peak(java.time.LocalDateTime t){int h=t.getHour();return (h&gt;=8&amp;&amp;h&lt;11)||(h&gt;=17&amp;&amp;h&lt;21);}
+ public static boolean night(java.time.LocalDateTime t){return t.getHour()&gt;=23||t.getHour()&lt;5;}
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/vehicle/VehicleType.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.vehicle;
+public enum VehicleType { BIKE, AUTO, CAB_ECONOMY, CAB_PREMIUM }
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/vehicle/Vehicle.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.vehicle;
+import com.ridehailing.model.common.Money;
+public abstract class Vehicle {
+ private final String registrationNumber,model,colour;
+ protected Vehicle(String reg,String model,String colour){
+  if(reg==null||!reg.matches("TN-\\d{2}-[A-Z]{1,2}-\\d{4}"))throw new IllegalArgumentException("Number plate must match TN-09-AB-1234");
+  if(model==null||model.isBlank())throw new IllegalArgumentException("Model required");
+  this.registrationNumber=reg;this.model=model;this.colour=colour;
+ }
+ protected Vehicle(String reg,String model){this(reg,model,"White");}
+ public String getRegistrationNumber(){return registrationNumber;}
+ public abstract VehicleType getType();
+ public abstract Money baseFare(); public abstract Money perKmRate(); public abstract Money perMinuteRate(); public abstract Money minimumFare();
+ public abstract int seatCapacity(); public abstract double averageSpeedKmph(); public abstract double peakSpeedKmph();
+ public final Money calculateBaseFare(double km,long minutes){
+  Money total=baseFare().plus(perKmRate().times(km)).plus(perMinuteRate().times(minutes));
+  return Money.max(total,minimumFare());
+ }
+ public long travelMinutes(double km,boolean peak,boolean congested){
+  double speed=peak?peakSpeedKmph():averageSpeedKmph(); if(peak&amp;&amp;congested)speed*=0.60;
+  return Math.max(1,(long)Math.ceil(km/speed*60));
+ }
+ public boolean equals(Object o){return o instanceof Vehicle v&amp;&amp;registrationNumber.equals(v.registrationNumber);}
+ public int hashCode(){return registrationNumber.hashCode();}
+ public String toString(){return getType()+" "+registrationNumber+" ("+model+", "+colour+")";}
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/vehicle/Bike.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.vehicle;
+import com.ridehailing.model.common.Money;
+public final class Bike extends Vehicle {
+ public Bike(String r,String m){super(r,m);} public Bike(String r,String m,String c){super(r,m,c);}
+ public VehicleType getType(){return VehicleType.BIKE;} public Money baseFare(){return Money.of(15);} public Money perKmRate(){return Money.of(5);}
+ public Money perMinuteRate(){return Money.of("0.50");} public Money minimumFare(){return Money.of(25);} public int seatCapacity(){return 1;}
+ public double averageSpeedKmph(){return 35;} public double peakSpeedKmph(){return 28;}
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/vehicle/Auto.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.vehicle;
+import com.ridehailing.model.common.Money;
+public final class Auto extends Vehicle {
+ public Auto(String r,String m){super(r,m);} public Auto(String r,String m,String c){super(r,m,c);}
+ public VehicleType getType(){return VehicleType.AUTO;} public Money baseFare(){return Money.of(25);} public Money perKmRate(){return Money.of(11);}
+ public Money perMinuteRate(){return Money.of(1);} public Money minimumFare(){return Money.of(35);} public int seatCapacity(){return 3;}
+ public double averageSpeedKmph(){return 30;} public double peakSpeedKmph(){return 22;}
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/vehicle/Cab.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.vehicle;
+public abstract class Cab extends Vehicle {
+ protected Cab(String r,String m){super(r,m);} protected Cab(String r,String m,String c){super(r,m,c);}
+ public double averageSpeedKmph(){return 40;} public double peakSpeedKmph(){return 32;}
+ public abstract int luggageCapacity();
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/vehicle/CabEconomy.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.vehicle;
+import com.ridehailing.model.common.Money;
+public final class CabEconomy extends Cab {
+ public CabEconomy(String r,String m){super(r,m);} public CabEconomy(String r,String m,String c){super(r,m,c);}
+ public VehicleType getType(){return VehicleType.CAB_ECONOMY;} public Money baseFare(){return Money.of(50);} public Money perKmRate(){return Money.of(14);}
+ public Money perMinuteRate(){return Money.of("1.50");} public Money minimumFare(){return Money.of(80);} public int seatCapacity(){return 4;} public int luggageCapacity(){return 2;}
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/vehicle/CabPremium.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.vehicle;
+import com.ridehailing.model.common.Money;
+public final class CabPremium extends Cab {
+ public CabPremium(String r,String m){super(r,m);} public CabPremium(String r,String m,String c){super(r,m,c);}
+ public VehicleType getType(){return VehicleType.CAB_PREMIUM;} public Money baseFare(){return Money.of(80);} public Money perKmRate(){return Money.of(20);}
+ public Money perMinuteRate(){return Money.of(2);} public Money minimumFare(){return Money.of(150);} public int seatCapacity(){return 6;} public int luggageCapacity(){return 4;}
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/user/User.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.user;
+import com.ridehailing.model.common.Location;
+import java.util.concurrent.atomic.AtomicInteger;
+public abstract class User {
+ private static final AtomicInteger IDS=new AtomicInteger(1);
+ private final String id,name,phone; private Location location; private int ratingCount,ratingTotal;
+ protected User(String prefix,String name,String phone,Location location){
+  if(name==null||name.isBlank())throw new IllegalArgumentException("Name cannot be blank");
+  if(phone==null||!phone.matches("\\+91 \\d{5} \\d{5}"))throw new IllegalArgumentException("Phone must match +91 98401 23456");
+  this.id=prefix+IDS.getAndIncrement();this.name=name;this.phone=phone;this.location=location;
+ }
+ public String getId(){return id;} public String getName(){return name;} public Location getLocation(){return location;}
+ protected final void moveTo(Location l){location=l;}
+ public void receiveRating(int stars){if(stars&lt;1||stars&gt;5)throw new IllegalArgumentException("Rating must be 1 to 5");ratingCount++;ratingTotal+=stars;}
+ public double getAverageRating(){return ratingCount==0?0:(double)ratingTotal/ratingCount;}
+ public int getRatingCount(){return ratingCount;} public abstract String getRole();
+ public final boolean equals(Object o){return o instanceof User u&amp;&amp;id.equals(u.id);}
+ public final int hashCode(){return id.hashCode();}
+ public String toString(){return id+" "+name+" ("+getRole()+")";}
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/user/Customer.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.user;
+import com.ridehailing.model.common.*;
+import java.util.*;
+public final class Customer extends User {
+ private final String upiId; private Money wallet=Money.ZERO,outstandingFees=Money.ZERO;
+ private final List&lt;String&gt; rideHistory=new ArrayList&lt;&gt;(); private final Set&lt;String&gt; usedCoupons=new HashSet&lt;&gt;();
+ public Customer(String n,String p,String upi,Location l){super("CUS-",n,p,l);if(upi==null||!upi.contains("@"))throw new IllegalArgumentException("UPI ID must contain @");upiId=upi;}
+ public String getRole(){return "Customer";} public Money getWalletBalance(){return wallet;} public Money getOutstandingFees(){return outstandingFees;}
+ public void topUpWallet(Money m){if(m.isZero()||m.isGreaterThan(Money.of(10000)))throw new IllegalArgumentException("Top-up must be positive and at most ₹10,000");wallet=wallet.plus(m);}
+ public void debitWallet(Money m){if(wallet.isLessThan(m))throw new IllegalStateException("Insufficient wallet balance");wallet=wallet.minus(m);}
+ public void addRide(String id){rideHistory.add(id);} public List&lt;String&gt; getRideHistory(){return Collections.unmodifiableList(rideHistory);}
+ public void addOutstandingFee(Money m){outstandingFees=outstandingFees.plus(m);} public void clearOutstandingFees(){outstandingFees=Money.ZERO;}
+ public boolean hasUsedCoupon(String c){return usedCoupons.contains(c);} public void useCoupon(String c){usedCoupons.add(c);}
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/user/Captain.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.user;
+import com.ridehailing.model.common.*;
+import com.ridehailing.model.vehicle.Vehicle;
+public final class Captain extends User {
+ public enum Status { KYC_PENDING, OFFLINE, AVAILABLE, ON_RIDE }
+ private final Vehicle vehicle; private Status status=Status.KYC_PENDING; private double maxPreferredTripKm=60;
+ private Money duesOwed=Money.ZERO; private int offersReceived,offersAccepted;
+ public Captain(String n,String p,Vehicle v,Location l){this(n,p,v,l,60,Money.ZERO);}
+ public Captain(String n,String p,Vehicle v,Location l,double maxKm){this(n,p,v,l,maxKm,Money.ZERO);}
+ public Captain(String n,String p,Vehicle v,Location l,double maxKm,Money dues){super("CAP-",n,p,l);if(v==null)throw new IllegalArgumentException("Vehicle required");vehicle=v;maxPreferredTripKm=maxKm;duesOwed=dues;}
+ public String getRole(){return "Captain";} public Vehicle getVehicle(){return vehicle;} public Status getStatus(){return status;}
+ public Money getDuesOwed(){return duesOwed;} public double getMaxPreferredTripKm(){return maxPreferredTripKm;}
+ public void verifyKyc(){if(status!=Status.KYC_PENDING)throw new IllegalStateException("KYC already processed");status=Status.OFFLINE;}
+ public void goOnline(){if(status!=Status.OFFLINE)throw new IllegalStateException("Captain must be KYC verified and offline");status=Status.AVAILABLE;}
+ public void goOffline(){if(status==Status.ON_RIDE)throw new IllegalStateException("Captain is busy");status=Status.OFFLINE;}
+ public void acceptRide(){if(status!=Status.AVAILABLE)throw new IllegalStateException("Captain unavailable");status=Status.ON_RIDE;offersAccepted++;}
+ public void release(Location l){moveTo(l);status=Status.AVAILABLE;}
+ public void offered(){offersReceived++;}
+ public void addDues(Money m){duesOwed=duesOwed.plus(m);} public void settleDues(){duesOwed=Money.ZERO;}
+ public double acceptanceRate(){return offersReceived==0?0:100.0*offersAccepted/offersReceived;}
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/ride/RideStatus.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.ride;
+public enum RideStatus { REQUESTED, CAPTAIN_ASSIGNED, ARRIVED, IN_PROGRESS, COMPLETED, CANCELLED, PAYMENT_PENDING, PAID }
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/ride/FareReceipt.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.ride;
+import com.ridehailing.model.common.Money;
+public final class FareReceipt {
+ private final Money base,waiting,surge,night,coupon,previousFees,gst,total;
+ public FareReceipt(Money base,Money waiting,double surgeMultiplier,boolean nightRide,Money coupon,Money previousFees){
+  this.base=base;this.waiting=waiting;this.surge=base.times(surgeMultiplier-1);this.night=nightRide?base.plus(this.surge).percent(20):Money.ZERO;
+  this.coupon=coupon;this.previousFees=previousFees;
+  Money trip=base.plus(waiting).plus(this.surge).plus(night);
+  Money discount=Money.min(coupon,trip.isGreaterThan(Money.of(50))?Money.of(50):Money.ZERO);
+  this.gst=trip.minus(discount).plus(previousFees).percent(5);
+  this.total=trip.minus(discount).plus(previousFees).plus(gst);
+ }
+ public Money getTotal(){return total;} public Money getGst(){return gst;}
+ public String toString(){return "Fare before surge: "+base+"\nWaiting: "+waiting+"\nSurge: "+surge+"\nNight: "+night+"\nCoupon: -"+coupon+"\nPrevious fees: "+previousFees+"\nGST (5%): "+gst+"\nTOTAL: "+total;}
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/ride/Ride.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.ride;
+import com.ridehailing.model.common.*; import com.ridehailing.model.user.*; import com.ridehailing.model.vehicle.*;
+import java.time.*; import java.util.*;
+public final class Ride {
+ private static int next=1; private final String id="RIDE-"+(next++); private final Customer customer; private final Location pickup;
+ private Location drop; private final Vehicle vehicle; private Captain captain; private RideStatus status=RideStatus.REQUESTED;
+ private final LocalDateTime bookedAt; private String otp; private int otpFailures; private final List&lt;String&gt; timeline=new ArrayList&lt;&gt;();
+ public Ride(Customer c,Location p,Location d,Vehicle v,LocalDateTime t,String otp){customer=c;pickup=p;drop=d;vehicle=v;bookedAt=t;this.otp=otp;timeline.add(t+" booked");}
+ public String getId(){return id;} public Customer getCustomer(){return customer;} public Location getPickup(){return pickup;} public Location getDrop(){return drop;}
+ public Vehicle getVehicle(){return vehicle;} public Captain getCaptain(){return captain;} public RideStatus getStatus(){return status;}
+ public LocalDateTime getBookedAt(){return bookedAt;} public List&lt;String&gt; getTimeline(){return Collections.unmodifiableList(timeline);}
+ public void assign(Captain c,LocalDateTime t){require(RideStatus.REQUESTED);captain=c;status=RideStatus.CAPTAIN_ASSIGNED;timeline.add(t+" captain assigned: "+c.getName());}
+ public void arrive(LocalDateTime t){require(RideStatus.CAPTAIN_ASSIGNED);status=RideStatus.ARRIVED;timeline.add(t+" captain arrived");}
+ public boolean verifyOtp(String value,LocalDateTime t){require(RideStatus.ARRIVED);if(otp.equals(value)){timeline.add(t+" OTP verified");return true;}otpFailures++;timeline.add(t+" wrong OTP ("+otpFailures+")");if(otpFailures&gt;=3){status=RideStatus.CANCELLED;timeline.add(t+" cancelled: OTP_FAILED");}return false;}
+ public void start(LocalDateTime t){require(RideStatus.ARRIVED);status=RideStatus.IN_PROGRESS;timeline.add(t+" trip started");}
+ public void complete(LocalDateTime t){require(RideStatus.IN_PROGRESS);status=RideStatus.COMPLETED;timeline.add(t+" trip completed");}
+ public void cancel(LocalDateTime t,String reason){if(status==RideStatus.IN_PROGRESS||status==RideStatus.COMPLETED||status==RideStatus.PAID)throw new IllegalStateException("Cannot cancel this ride");status=RideStatus.CANCELLED;timeline.add(t+" cancelled: "+reason);}
+ public void changeDrop(Location d){require(RideStatus.IN_PROGRESS);drop=d;timeline.add("Destination changed to "+d);}
+ private void require(RideStatus expected){if(status!=expected)throw new IllegalStateException("Expected "+expected+" but ride is "+status);}
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/payment/Payable.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.payment;
+import com.ridehailing.model.common.Money;
+public interface Payable { boolean pay(Money amount); String reference(); }
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/payment/CashPayment.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.payment;
+import com.ridehailing.model.common.Money;
+public final class CashPayment implements Payable { public boolean pay(Money m){return true;} public String reference(){return "CASH";} }
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/payment/UpiPayment.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.payment;
+import com.ridehailing.model.common.Money; import java.util.Random;
+public final class UpiPayment implements Payable { private final Random random; private final boolean bankAvailable;
+ public UpiPayment(Random r,boolean available){random=r;bankAvailable=available;}
+ public boolean pay(Money m){return bankAvailable;} public String reference(){return "UPI-"+(100000+random.nextInt(900000));} }
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/model/payment/WalletPayment.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.model.payment;
+import com.ridehailing.model.common.Money; import com.ridehailing.model.user.Customer;
+public final class WalletPayment implements Payable { private final Customer customer; public WalletPayment(Customer c){customer=c;}
+ public boolean pay(Money m){if(customer.getWalletBalance().isLessThan(m))return false;customer.debitWallet(m);return true;} public String reference(){return "WALLET";} }
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/service/MatchingService.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.service;
+import com.ridehailing.model.common.*; import com.ridehailing.model.user.*; import com.ridehailing.model.vehicle.*; import java.util.*;
+public final class MatchingService {
+ public Captain findNearest(List&lt;Captain&gt; captains,VehicleType type,Location pickup,Location drop,boolean cash){
+  return captains.stream().filter(c-&gt;c.getStatus()==Captain.Status.AVAILABLE)
+   .filter(c-&gt;c.getVehicle().getType()==type).filter(c-&gt;c.getLocation().distanceTo(pickup)&lt;=7.5)
+   .filter(c-&gt;drop.distanceTo(pickup)&lt;=c.getMaxPreferredTripKm())
+   .filter(c-&gt;!cash||!c.getDuesOwed().isGreaterThan(Money.of(500)))
+   .min(Comparator.comparingDouble((Captain c)-&gt;c.getLocation().distanceTo(pickup)).thenComparing(Captain::getId))
+   .orElse(null);
+ }
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/service/FareService.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.service;
+import com.ridehailing.model.common.*; import com.ridehailing.model.vehicle.*; import com.ridehailing.model.ride.*; import java.time.*;
+public final class FareService {
+ public Money estimate(Vehicle v,Location from,Location to,LocalDateTime time){
+  double km=from.distanceTo(to);long min=v.travelMinutes(km,ServiceArea.peak(time),false);
+  return v.calculateBaseFare(km,min);
+ }
+ public FareReceipt receipt(Vehicle v,double km,long minutes,double surge,boolean night,long waiting,Money coupon,Money previous){
+  Money base=v.calculateBaseFare(km,minutes);Money wait=waiting&lt;=3?Money.ZERO:Money.of(waiting-3);
+  return new FareReceipt(base,wait,surge,night,coupon,previous);
+ }
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/service/PaymentService.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.service;
+import com.ridehailing.model.common.Money; import com.ridehailing.model.payment.Payable;
+public final class PaymentService { public boolean collect(Payable payable,Money amount){return payable.pay(amount);} }
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/app/ChennaiRideApp.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.app;
+import com.ridehailing.model.common.*; import com.ridehailing.model.user.*; import com.ridehailing.model.vehicle.*;
+import com.ridehailing.model.ride.*; import com.ridehailing.model.payment.*; import com.ridehailing.service.*;
+import java.time.*; import java.util.*;
+public class ChennaiRideApp {
+ public static void main(String[] args) {
+  LocalDateTime now=LocalDateTime.of(2026,12,10,9,10);
+  Random random=new Random(42);
+  Customer customer=new Customer("Arun Kumar","+91 98401 23456","arun@okhdfcbank",ChennaiPlaces.EGMORE);
+  customer.topUpWallet(Money.of(1000));
+  List&lt;Captain&gt; captains=new ArrayList&lt;&gt;();
+  Captain c1=new Captain("Karthik","+91 98401 23457",new CabEconomy("TN-09-AB-1234","Swift Dzire"),ChennaiPlaces.EGMORE);
+  c1.verifyKyc();c1.goOnline();captains.add(c1);
+  Captain c2=new Captain("Ravi","+91 98401 23458",new Auto("TN-01-CD-2345","Bajaj RE"),ChennaiPlaces.T_NAGAR);
+  c2.verifyKyc();c2.goOnline();captains.add(c2);
+  Vehicle[] options={new Bike("TN-02-EF-3456","Splendor"),new Auto("TN-01-CD-2345","Bajaj RE"),new CabEconomy("TN-09-AB-1234","Swift Dzire"),new CabPremium("TN-10-GH-4567","Innova")};
+  Location from=ChennaiPlaces.EGMORE,to=ChennaiPlaces.TAMBARAM;
+  FareService fares=new FareService();
+  System.out.println("========== CHENNAI RIDE APP ==========");
+  System.out.println("Simulated time: "+now);
+  System.out.println("\nFARE ESTIMATES: Egmore -&gt; Tambaram");
+  for(Vehicle v:options) System.out.println(v.getType()+" | "+fares.estimate(v,from,to,now));
+  Vehicle selected=options[2];
+  Ride ride=new Ride(customer,from,to,selected,now,String.format("%04d",1000+random.nextInt(9000)));
+  Captain assigned=new MatchingService().findNearest(captains,selected.getType(),from,to,false);
+  if(assigned==null){System.out.println("No captain available.");return;}
+  assigned.acceptRide();ride.assign(assigned,now.plusMinutes(1));
+  ride.arrive(now.plusMinutes(8));
+  System.out.println("\nRIDE "+ride.getId()+" assigned to "+assigned.getName());
+  // In this educational simulation the OTP is retrieved from the ride seed for deterministic demo.
+  String otp=String.format("%04d",1000+new Random(42).nextInt(9000));
+  ride.verifyOtp(otp,now.plusMinutes(8));ride.start(now.plusMinutes(8));ride.complete(now.plusMinutes(35));
+  FareReceipt receipt=fares.receipt(selected,from.distanceTo(to),27,1.0,false,2,Money.ZERO,customer.getOutstandingFees());
+  System.out.println("\nITEMISED RECEIPT\n"+receipt);
+  boolean paid=new PaymentService().collect(new WalletPayment(customer),receipt.getTotal());
+  System.out.println("Payment: "+(paid?"SUCCESS":"PAYMENT_PENDING"));
+  if(paid){assigned.release(to);customer.addRide(ride.getId());}
+  System.out.println("\nRIDE TIMELINE");ride.getTimeline().forEach(System.out::println);
+  System.out.println("\nRemaining wallet: "+customer.getWalletBalance());
+  System.out.println("\nDemo complete. Extend the services for all 12 assignment scenarios.");
+ }
+}
+</code></pre></details><details class="source"><summary><span>src/com/ridehailing/check/SelfCheck.java</span><button class="copy" type="button">Copy code</button></summary><pre><code class="java">package com.ridehailing.check;
+import com.ridehailing.model.common.*; import com.ridehailing.model.vehicle.*;
+public final class SelfCheck {
+ private static int pass,fail;
+ private static void check(String name,boolean ok){if(ok){pass++;System.out.println("PASS "+name);}else{fail++;System.out.println("FAIL "+name);}}
+ public static void main(String[] args){
+  check("Money HALF_UP rounding",Money.of("10.005").equals(Money.of("10.01")));
+  boolean negative=false;try{Money.of(10).minus(Money.of(20));}catch(IllegalArgumentException e){negative=true;}
+  check("Negative money rejected",negative);
+  check("Egmore to Tambaram distance is positive",ChennaiPlaces.EGMORE.distanceTo(ChennaiPlaces.TAMBARAM)&gt;10);
+  check("Bike minimum fare",new Bike("TN-09-AB-1234","Splendor").calculateBaseFare(1,3).equals(Money.of(25)));
+  boolean plate=false;try{new Bike("KA-01-AB-1234","Wrong");}catch(IllegalArgumentException e){plate=true;}
+  check("Non-TN registration rejected",plate);
+  check("Service area contains Egmore",ServiceArea.contains(ChennaiPlaces.EGMORE));
+  check("Cab Economy fare calculation",new CabEconomy("TN-09-AB-1235","Dzire").calculateBaseFare(10,25).equals(Money.of("227.50")));
+  System.out.println("RESULT: "+pass+" PASS, "+fail+" FAIL");
+  if(fail&gt;0)System.exit(1);
+ }
+}
+</code></pre></details><details class="source"><summary><span>README.md</span><button class="copy" type="button">Copy code</button></summary><pre><code class="text"># Chennai Ride App — Core Java 17
+
+A console-based, in-memory OOP model for Bike, Auto, Cab Economy and Cab Premium ride booking in Chennai.
+
+## Requirements
+- JDK 17 or later (`java -version`, `javac -version`)
+- No external libraries, database, Spring Boot or web server.
+
+## Compile and run (Windows)
+Open Command Prompt in this folder:
+```bat
+build.bat
+```
+Or compile and run manually:
+```bat
+dir /s /b src\*.java &gt; sources.txt
+javac --release 17 -d out @sources.txt
+java -cp out com.ridehailing.app.ChennaiRideApp
+java -cp out com.ridehailing.check.SelfCheck
+```
+
+## Compile and run (macOS/Linux)
+```bash
+chmod +x build.sh
+./build.sh
+```
+
+## Package layout
+- `model/common`: immutable Money and Location value objects, Chennai place constants, service-area rules.
+- `model/vehicle`: abstract Vehicle/Cab and concrete vehicle types with fare rates.
+- `model/user`: abstract User, Customer wallet and Captain lifecycle.
+- `model/ride`: Ride state transitions and immutable FareReceipt.
+- `model/payment`: Payable interface and Cash/UPI/Wallet implementations.
+- `service`: fare calculation, nearest-captain matching and payment dispatch.
+- `app`: deterministic console demonstration.
+- `check`: self-check runner.
+
+## OOP concept map
+| Concept | Implementation |
+|---|---|
+| Encapsulation | Private fields in domain classes; Ride changes state through methods |
+| Abstract classes | User, Vehicle, Cab |
+| Interfaces | Payable |
+| Hierarchical inheritance | User → Customer/Captain; Vehicle → Bike/Auto/Cab |
+| Multilevel inheritance | Vehicle → Cab → CabEconomy/CabPremium |
+| Runtime polymorphism | Vehicle.calculateBaseFare calls overridden rate methods |
+| Dynamic dispatch | PaymentService.collect(Payable, Money) |
+| Overloading | Money.of factories; Vehicle constructors |
+| Composition | Captain owns a final Vehicle |
+| Aggregation | Ride refers to Customer and Captain |
+| Immutability | Money, Location, FareReceipt |
+| Enums | VehicleType, RideStatus, Captain.Status |
+| static/final | ID sequence, constants, immutable fields/classes |
+| equals/hashCode/toString | Money, Location, User, Vehicle |
+| Custom validation | IllegalArgumentException / IllegalStateException for invalid input/state |
+
+## Important implementation scope
+This is a runnable learning baseline covering the core domain model, fare estimate, deterministic sample ride, payment polymorphism and starter checks. The assignment handout additionally asks for the full 12-scenario simulated day, detailed surge/coupon/night fee accounting, complete checked exception hierarchy, notification adapters, earnings ledger and 25+ checks. Those are listed as extension milestones in the companion HTML guide; do not claim they are complete until implemented and tested. Use this as a scaffold and understand/extend each part before submission.
+</code></pre></details><details class="source"><summary><span>build.sh</span><button class="copy" type="button">Copy code</button></summary><pre><code class="bash">#!/usr/bin/env bash
+set -e
+rm -rf out
+mkdir -p out
+find src -name "*.java" &gt; sources.txt
+javac --release 17 -d out @sources.txt
+echo "=== CHENNAI RIDE APP ==="
+java -cp out com.ridehailing.app.ChennaiRideApp
+echo
+echo "=== SELF CHECK ==="
+java -cp out com.ridehailing.check.SelfCheck
+</code></pre></details><details class="source"><summary><span>build.bat</span><button class="copy" type="button">Copy code</button></summary><pre><code class="bat">@echo off
+if exist out rmdir /s /q out
+mkdir out
+dir /s /b src\*.java &gt; sources.txt
+javac --release 17 -d out @sources.txt
+if errorlevel 1 exit /b 1
+echo === CHENNAI RIDE APP ===
+java -cp out com.ridehailing.app.ChennaiRideApp
+echo.
+echo === SELF CHECK ===
+java -cp out com.ridehailing.check.SelfCheck
+</code></pre></details></section>
+<footer>Chennai Ride App • Core Java 17 • Study the code and extend the remaining assignment milestones before submission.</footer>
+</main>
+<script>
+const drawer=document.getElementById('drawer');document.getElementById('menu').onclick=()=>drawer.classList.toggle('open');
+document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();const code=btn.closest('details').querySelector('pre').innerText;try{await navigator.clipboard.writeText(code);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy code',1200)}catch(err){btn.textContent='Select code manually'}}));
+document.querySelectorAll('.drawer a').forEach(a=>a.addEventListener('click',()=>drawer.classList.remove('open')));
+</script></body></html>
