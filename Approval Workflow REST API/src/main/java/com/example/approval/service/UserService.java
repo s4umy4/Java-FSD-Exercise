@@ -1,7 +1,6 @@
 package com.example.approval.service;
 
 import com.example.approval.dto.common.PageResponseDto;
-import com.example.approval.dto.user.CreateUserRequestDto;
 import com.example.approval.dto.user.UpdateUserRequestDto;
 import com.example.approval.dto.user.UpdateUserStatusDto;
 import com.example.approval.dto.user.UserResponseDto;
@@ -22,23 +21,6 @@ public class UserService {
 
     public UserService(UserRepository users) {
         this.users = users;
-    }
-
-    /** Creates an active user. Email must be unique (checked here and by the unique index). */
-    public UserResponseDto create(CreateUserRequestDto dto) {
-        if (users.existsByEmailIgnoreCase(dto.email())) {
-            throw new BadRequestException("Email is already registered");
-        }
-        Instant now = Instant.now();
-        User user = new User();
-        user.setName(dto.name().trim());
-        user.setEmail(dto.email().trim().toLowerCase());
-        user.setRole(dto.role());
-        user.setActive(true);
-        user.setActiveRequestCount(0);
-        user.setCreatedAt(now);
-        user.setUpdatedAt(now);
-        return DtoMapper.user(users.save(user));
     }
 
     public User get(String id) {

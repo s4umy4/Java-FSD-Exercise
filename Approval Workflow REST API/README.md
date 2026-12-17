@@ -1,24 +1,15 @@
-# Approval Workflow (No Auth)
+# Approval Workflow
 
-Spring Boot application scaffold for an approval workflow.
-
-## Requirements
-
-- Java 21
-- Docker Compose (for local MongoDB)
+Spring Boot application scaffold for an approval workflow using MongoDB.
 
 ## Run MongoDB
 
 ```shell
-docker compose up -d
+docker compose up -d mongodb
 ```
-
-The application connects to `mongodb://localhost:27017/approval_flow_db` by default.
 
 ## Run the application
 
 ```shell
 ./mvnw spring-boot:run
 ```
-
-On Windows, run `mvnw.cmd spring-boot:run`.

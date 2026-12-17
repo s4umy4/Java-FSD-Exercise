@@ -9,9 +9,14 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
+import org.springframework.security.authentication.LockedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -20,7 +25,8 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * Turns every exception into the same ApiErrorResponse JSON shape.
- * This project has no Spring Security filter chain, so every error reaches this class directly.
+ * Errors from controllers/services arrive here directly. Errors from the security filter chain
+ * (not logged in, access denied, bad CSRF token) are forwarded here by SecurityConfig.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -40,10 +46,33 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.FORBIDDEN, e.getMessage(), req, Map.of());
     }
 
-    /** Request endpoints need the X-User-Id header (this project has no login). */
-    @ExceptionHandler(MissingRequestHeaderException.class)
-    public ResponseEntity<ApiErrorResponse> missingHeader(MissingRequestHeaderException e, HttpServletRequest req) {
-        return build(HttpStatus.BAD_REQUEST, "Missing request header '" + e.getHeaderName() + "'", req, Map.of());
+    /** Missing or wrong X-XSRF-TOKEN header (cookie project). More specific than AccessDeniedException. */
+    @ExceptionHandler(CsrfException.class)
+    public ResponseEntity<ApiErrorResponse> csrf(CsrfException e, HttpServletRequest req) {
+        return build(HttpStatus.FORBIDDEN, "Invalid or missing CSRF token", req, Map.of());
+    }
+
+    /** Thrown by @PreAuthorize, or by the filter chain, when the role does not match. */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> accessDenied(AccessDeniedException e, HttpServletRequest req) {
+        return build(HttpStatus.FORBIDDEN, "Access denied", req, Map.of());
+    }
+
+    /**
+     * Login failures (wrong password, unknown email, inactive user) and
+     * protected endpoints called without a valid token (forwarded by SecurityConfig).
+     */
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiErrorResponse> authentication(AuthenticationException e, HttpServletRequest req) {
+        String message;
+        if (e instanceof DisabledException || e instanceof LockedException) {
+            message = "User account is inactive";
+        } else if (e instanceof InsufficientAuthenticationException) {
+            message = "Authentication required: log in and send a valid token";
+        } else {
+            message = "Invalid email or password";
+        }
+        return build(HttpStatus.UNAUTHORIZED, message, req, Map.of());
     }
 
     @ExceptionHandler(BadRequestException.class)

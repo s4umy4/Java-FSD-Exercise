@@ -1,10 +1,11 @@
 package com.example.approval.dto.request;
 
+import com.example.approval.model.enums.HistoryAction;
 import com.example.approval.model.enums.RequestStatus;
 import java.time.Instant;
 
 public record HistoryEntryResponseDto(
-        String action,
+        HistoryAction action,
         RequestStatus fromStatus,
         RequestStatus toStatus,
         RequestActorDto performedBy,

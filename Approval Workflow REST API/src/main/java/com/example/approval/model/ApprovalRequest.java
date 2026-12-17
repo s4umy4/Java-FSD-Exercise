@@ -1,5 +1,8 @@
 package com.example.approval.model;
 
+import com.example.approval.model.enums.ActorRole;
+import com.example.approval.model.enums.DecisionOutcome;
+import com.example.approval.model.enums.HistoryAction;
 import com.example.approval.model.enums.RequestCategory;
 import com.example.approval.model.enums.RequestPriority;
 import com.example.approval.model.enums.RequestStatus;
@@ -82,7 +85,7 @@ public class ApprovalRequest {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class Decision {
-        private String outcome;
+        private DecisionOutcome outcome;
         private DecisionActor by;
         private String reason;
         private Instant at;
@@ -96,7 +99,7 @@ public class ApprovalRequest {
         @Field(targetType = FieldType.OBJECT_ID)
         private String userId;
         private String name;
-        private String role;
+        private ActorRole role;
     }
 
     /** One entry of the history array. */
@@ -104,7 +107,7 @@ public class ApprovalRequest {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class HistoryEntry {
-        private String action;
+        private HistoryAction action;
         private RequestStatus fromStatus;
         private RequestStatus toStatus;
         private DecisionActor performedBy;

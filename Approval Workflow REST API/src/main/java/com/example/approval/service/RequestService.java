@@ -12,10 +12,14 @@ import com.example.approval.exception.ResourceNotFoundException;
 import com.example.approval.mapper.DtoMapper;
 import com.example.approval.model.ApprovalRequest;
 import com.example.approval.model.User;
+import com.example.approval.model.enums.ActorRole;
+import com.example.approval.model.enums.DecisionOutcome;
+import com.example.approval.model.enums.HistoryAction;
 import com.example.approval.model.enums.RequestStatus;
 import com.example.approval.model.enums.Role;
 import com.example.approval.repository.RequestRepository;
 import com.example.approval.repository.UserRepository;
+import com.example.approval.security.UserPrincipal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -27,8 +31,6 @@ import org.springframework.stereotype.Service;
 
 /**
  * All workflow rules live here. Controllers only pass HTTP input in.
- * actingUserId is the id from the X-User-Id header: the user is loaded from MongoDB and
- * the same role and ownership rules apply as in the secured projects.
  * Lifecycle: DRAFT -> PENDING -> (ESCALATED) -> APPROVED / REJECTED -> CLOSED -> archived
  */
 @Service
@@ -48,8 +50,8 @@ public class RequestService {
 
     // ---------------------------------------------------------------- create / update / read
 
-    public RequestResponseDto create(CreateRequestDto dto, String actingUserId) {
-        User user = activeUser(actingUserId);
+    public RequestResponseDto create(CreateRequestDto dto, UserPrincipal principal) {
+        User user = activeUser(principal.getId());
         Instant now = Instant.now();
 
         ApprovalRequest r = new ApprovalRequest();
@@ -63,12 +65,12 @@ public class RequestService {
         r.setHistory(new ArrayList<>());
         r.setCreatedAt(now);
         r.setUpdatedAt(now);
-        addHistory(r, "CREATED", null, user, null);
+        addHistory(r, HistoryAction.CREATED, null, user, null);
         return DtoMapper.request(requests.save(r));
     }
 
-    public RequestResponseDto update(String id, UpdateRequestDto dto, String actingUserId) {
-        User user = activeUser(actingUserId);
+    public RequestResponseDto update(String id, UpdateRequestDto dto, UserPrincipal principal) {
+        User user = activeUser(principal.getId());
         ApprovalRequest r = find(id);
         requireCreator(r, user, "Only the creator can update this request");
         requireStatus(r, "Only DRAFT requests can be updated", RequestStatus.DRAFT);
@@ -81,8 +83,8 @@ public class RequestService {
         return DtoMapper.request(requests.save(r));
     }
 
-    public RequestResponseDto getDto(String id, String actingUserId) {
-        User user = activeUser(actingUserId);
+    public RequestResponseDto getDto(String id, UserPrincipal principal) {
+        User user = activeUser(principal.getId());
         ApprovalRequest r = find(id);
         if (user.getRole() == Role.USER && !isCreator(r, user)) {
             throw new ForbiddenException("Cannot view another user's request");
@@ -92,8 +94,8 @@ public class RequestService {
 
     // ---------------------------------------------------------------- lifecycle actions
 
-    public RequestResponseDto submit(String id, String actingUserId) {
-        User user = activeUser(actingUserId);
+    public RequestResponseDto submit(String id, UserPrincipal principal) {
+        User user = activeUser(principal.getId());
         ApprovalRequest r = find(id);
         requireCreator(r, user, "Only the creator can submit");
         requireStatus(r, "Only DRAFT requests can be submitted", RequestStatus.DRAFT);
@@ -103,12 +105,12 @@ public class RequestService {
         r.setStatus(RequestStatus.PENDING);
         r.setSubmittedAt(now);
         r.setSla(new ApprovalRequest.SlaInfo(now.plus(SLA), false, null));
-        addHistory(r, "SUBMITTED", old, user, null);
+        addHistory(r, HistoryAction.SUBMITTED, old, user, null);
         return DtoMapper.request(requests.save(r));
     }
 
-    public RequestResponseDto assign(String id, String reviewerId, String actingUserId) {
-        User admin = activeUser(actingUserId);
+    public RequestResponseDto assign(String id, String reviewerId, UserPrincipal principal) {
+        User admin = activeUser(principal.getId());
         requireRole(admin, Role.ADMIN);
         User reviewer = activeUser(reviewerId);
         if (reviewer.getRole() != Role.REVIEWER) {
@@ -116,30 +118,30 @@ public class RequestService {
         }
         ApprovalRequest r = find(id);
         r.setAssignedReviewer(new ApprovalRequest.UserSnapshot(reviewer.getId(), reviewer.getName()));
-        addHistory(r, "ASSIGNED", r.getStatus(), admin, "Assigned to " + reviewer.getName());
+        addHistory(r, HistoryAction.ASSIGNED, r.getStatus(), admin, "Assigned to " + reviewer.getName());
         return DtoMapper.request(requests.save(r));
     }
 
     /** approve = true -> APPROVED, approve = false -> REJECTED. */
-    public RequestResponseDto decide(String id, RequestDecisionDto dto, String actingUserId, boolean approve) {
-        User user = activeUser(actingUserId);
+    public RequestResponseDto decide(String id, RequestDecisionDto dto, UserPrincipal principal, boolean approve) {
+        User user = activeUser(principal.getId());
         requireRole(user, Role.ADMIN, Role.REVIEWER);
         ApprovalRequest r = find(id);
         requireStatus(r, "Only PENDING or ESCALATED requests can be decided",
                 RequestStatus.PENDING, RequestStatus.ESCALATED);
         requireAssignedReviewerOrAdmin(r, user);
 
-        String outcome = approve ? "APPROVED" : "REJECTED";
+        DecisionOutcome outcome = approve ? DecisionOutcome.APPROVED : DecisionOutcome.REJECTED;
         String reason = dto == null ? null : dto.reason();
         RequestStatus old = r.getStatus();
         r.setStatus(approve ? RequestStatus.APPROVED : RequestStatus.REJECTED);
         r.setDecision(new ApprovalRequest.Decision(outcome, actor(user), reason, Instant.now()));
-        addHistory(r, outcome, old, user, reason);
+        addHistory(r, approve ? HistoryAction.APPROVED : HistoryAction.REJECTED, old, user, reason);
         return DtoMapper.request(requests.save(r));
     }
 
-    public RequestResponseDto escalate(String id, String actingUserId) {
-        User user = activeUser(actingUserId);
+    public RequestResponseDto escalate(String id, UserPrincipal principal) {
+        User user = activeUser(principal.getId());
         requireRole(user, Role.ADMIN, Role.REVIEWER);
         ApprovalRequest r = find(id);
         requireStatus(r, "Only PENDING requests can be escalated", RequestStatus.PENDING);
@@ -154,12 +156,12 @@ public class RequestService {
         r.setEscalatedAt(now);
         r.getSla().setBreached(true);
         r.getSla().setBreachedAt(now);
-        addHistory(r, "ESCALATED", old, user, "SLA breached");
+        addHistory(r, HistoryAction.ESCALATED, old, user, "SLA breached");
         return DtoMapper.request(requests.save(r));
     }
 
-    public RequestResponseDto close(String id, String actingUserId) {
-        User admin = activeUser(actingUserId);
+    public RequestResponseDto close(String id, UserPrincipal principal) {
+        User admin = activeUser(principal.getId());
         requireRole(admin, Role.ADMIN);
         ApprovalRequest r = find(id);
         requireStatus(r, "Only APPROVED or REJECTED requests can be closed",
@@ -168,12 +170,12 @@ public class RequestService {
         RequestStatus old = r.getStatus();
         r.setStatus(RequestStatus.CLOSED);
         r.setClosedAt(Instant.now());
-        addHistory(r, "CLOSED", old, admin, null);
+        addHistory(r, HistoryAction.CLOSED, old, admin, null);
         return DtoMapper.request(requests.save(r));
     }
 
-    public RequestResponseDto archive(String id, String actingUserId) {
-        User admin = activeUser(actingUserId);
+    public RequestResponseDto archive(String id, UserPrincipal principal) {
+        User admin = activeUser(principal.getId());
         requireRole(admin, Role.ADMIN);
         ApprovalRequest r = find(id);
         requireStatus(r, "Only CLOSED requests can be archived", RequestStatus.CLOSED);
@@ -183,13 +185,13 @@ public class RequestService {
 
         r.setArchived(true);
         r.setArchivedAt(Instant.now());
-        addHistory(r, "ARCHIVED", r.getStatus(), admin, null);
+        addHistory(r, HistoryAction.ARCHIVED, r.getStatus(), admin, null);
         return DtoMapper.request(requests.save(r));
     }
 
     /** Soft delete: the document stays in MongoDB with deleted = true. */
-    public void softDelete(String id, String actingUserId) {
-        User user = activeUser(actingUserId);
+    public void softDelete(String id, UserPrincipal principal) {
+        User user = activeUser(principal.getId());
         ApprovalRequest r = find(id);
         requireStatus(r, "Only DRAFT requests can be deleted", RequestStatus.DRAFT);
         if (user.getRole() != Role.ADMIN && !isCreator(r, user)) {
@@ -198,14 +200,14 @@ public class RequestService {
 
         r.setDeleted(true);
         r.setDeletedAt(Instant.now());
-        addHistory(r, "DELETED", r.getStatus(), user, "Soft deleted");
+        addHistory(r, HistoryAction.DELETED, r.getStatus(), user, "Soft deleted");
         requests.save(r);
     }
 
     // ---------------------------------------------------------------- list / search
 
-    public PageResponseDto<RequestResponseDto> search(RequestSearchDto f, String actingUserId) {
-        User user = activeUser(actingUserId);
+    public PageResponseDto<RequestResponseDto> search(RequestSearchDto f, UserPrincipal principal) {
+        User user = activeUser(principal.getId());
 
         Stream<ApprovalRequest> stream = requests.findAll().stream()
                 .filter(r -> !Boolean.TRUE.equals(r.getDeleted()));
@@ -234,9 +236,9 @@ public class RequestService {
         return toPage(stream, f.page(), f.size());
     }
 
-    public PageResponseDto<RequestResponseDto> byUser(String targetUserId, String actingUserId,
+    public PageResponseDto<RequestResponseDto> byUser(String targetUserId, UserPrincipal principal,
                                                       Integer page, Integer size) {
-        User caller = activeUser(actingUserId);
+        User caller = activeUser(principal.getId());
         if (caller.getRole() == Role.USER && !caller.getId().equals(targetUserId)) {
             throw new ForbiddenException("Cannot view another user's requests");
         }
@@ -324,10 +326,10 @@ public class RequestService {
     }
 
     private ApprovalRequest.DecisionActor actor(User user) {
-        return new ApprovalRequest.DecisionActor(user.getId(), user.getName(), user.getRole().name());
+        return new ApprovalRequest.DecisionActor(user.getId(), user.getName(), ActorRole.from(user.getRole()));
     }
 
-    private void addHistory(ApprovalRequest r, String action, RequestStatus from, User user, String remarks) {
+    private void addHistory(ApprovalRequest r, HistoryAction action, RequestStatus from, User user, String remarks) {
         if (r.getHistory() == null) {
             r.setHistory(new ArrayList<>());
         }
